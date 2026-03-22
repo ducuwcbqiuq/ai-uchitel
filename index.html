@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<title>AI Учител</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+  display: flex;
+}
+
+/* Sidebar */
+#sidebar {
+  width: 250px;
+  background: #020617;
+  padding: 20px;
+}
+
+#sidebar h2 {
+  color: #38bdf8;
+}
+
+#sidebar button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background: #1e293b;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+/* Main chat */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#chat {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.message {
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 10px;
+  max-width: 70%;
+}
+
+.user {
+  background: #38bdf8;
+  color: black;
+  margin-left: auto;
+}
+
+.ai {
+  background: #1e293b;
+}
+
+/* Input */
+#inputBox {
+  display: flex;
+  padding: 15px;
+  background: #020617;
+}
+
+#inputBox textarea {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+#inputBox button {
+  margin-left: 10px;
+  padding: 10px 20px;
+  background: #38bdf8;
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="sidebar">
+  <h2>📚 AI Учител</h2>
+
+  <button onclick="setMode('chat')">💬 Чат</button>
+  <button onclick="setMode('explain')">📖 Обясни</button>
+  <button onclick="setMode('test')">📝 Тест</button>
+
+  <hr>
+
+  <button onclick="buy()">💎 Premium</button>
+</div>
+
+<div id="main">
+  <div id="chat"></div>
+
+  <div id="inputBox">
+    <textarea id="input" placeholder="Напиши..."></textarea>
+    <button onclick="send()">Изпрати</button>
+  </div>
+</div>
+
+<script>
+let mode = "chat";
+let questionsLeft = 5;
+let isPremium = false;
+
+function setMode(m) {
+  mode = m;
+}
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.innerText = text;
+  document.getElementById("chat").appendChild(div);
+}
+
+async function send() {
+  if (!isPremium && questionsLeft <= 0) {
+    alert("Купи Premium!");
+    return;
+  }
+
+  questionsLeft--;
+
+  const input = document.getElementById("input").value;
+
+  addMessage(input, "user");
+
+  const res = await fetch("http://localhost:3000/ai", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: input,
+      type: mode
+    })
+  });
+
+  const data = await res.json();
+
+  addMessage(data.reply, "ai");
+}
+
+function buy() {
+  alert("За да активирате Premium достъп до сайта, моля изпратете 5€ чрез Revolut: 0885651194 и въведи код PREMIUM19");
+}
+</script>
+
+</body>
+</html>
